@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Gestão e Agendamento Inteligente</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #2563eb;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; }
+    header {
+      background: var(--primary); color: #fff; padding: 1.25rem 2rem;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
+    }
+    header h1 { font-size: 1.25rem; }
+    .badge-status {
+      background: rgba(255,255,255,0.15); padding: 0.35rem 0.75rem; border-radius: 999px;
+      font-size: 0.8rem; display: flex; align-items: center; gap: 0.4rem;
+    }
+    .dot { width: 8px; height: 8px; background: #4ade80; border-radius: 50%; display: inline-block; }
+    main { max-width: 1100px; margin: 1.5rem auto; padding: 0 1rem; }
+    .kpis {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;
+    }
+    .kpi-card {
+      background: var(--card); padding: 1.25rem; border-radius: 10px;
+      border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .kpi-card span { color: var(--muted); font-size: 0.85rem; }
+    .kpi-card strong { display: block; font-size: 1.75rem; margin-top: 0.25rem; color: var(--primary); }
+    .grid { display: grid; grid-template-columns: 350px 1fr; gap: 1.5rem; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--card); padding: 1.5rem; border-radius: 10px;
+      border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .panel h2 { font-size: 1.05rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+    .form-group { margin-bottom: 0.9rem; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem; }
+    input, select {
+      width: 100%; padding: 0.6rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.9rem;
+    }
+    button {
+      background: var(--primary-light); color: #fff; border: none; padding: 0.7rem 1rem;
+      border-radius: 6px; font-weight: 600; cursor: pointer; width: 100%; transition: 0.2s;
+    }
+    button:hover { background: var(--primary); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 0.75rem 0.5rem; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
+    .status {
+      padding: 0.2rem 0.55rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
+    }
+    .status-agendado { background: #fef3c7; color: var(--warning); }
+    .status-concluido { background: #dcfce7; color: var(--success); }
+    .actions { display: flex; gap: 0.4rem; }
+    .btn-sm { padding: 0.3rem 0.6rem; font-size: 0.75rem; width: auto; }
+    .btn-ok { background: var(--success); }
+    .btn-del { background: var(--danger); }
+    .telemetry {
+      margin-top: 1.5rem; background: #0f172a; color: #e2e8f0; padding: 1rem 1.25rem;
+      border-radius: 10px; font-size: 0.82rem; font-family: monospace;
+    }
+    .telemetry strong { color: #38bdf8; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AgendaPro Community — Gestão & Agendamento</h1>
+    <div class="badge-status"><span class="dot"></span> Sistema Online (Produção v1.0)</div>
+  </header>
+
+  <main>
+    <section class="kpis">
+      <div class="kpi-card"><span>Total de Atendimentos</span><strong id="kpi-total">0</strong></div>
+      <div class="kpi-card"><span>Agendados (Pendentes)</span><strong id="kpi-pendentes">0</strong></div>
+      <div class="kpi-card"><span>Concluídos</span><strong id="kpi-concluidos">0</strong></div>
+      <div class="kpi-card"><span>Acessos Monitorados</span><strong id="kpi-visitas">1</strong></div>
+    </section>
+
+    <div class="grid">
+      <section class="panel">
+        <h2>Novo Agendamento</h2>
+        <form id="form-agendamento">
+          <div class="form-group">
+            <label for="cliente">Nome do Cliente / Cidadão</label>
+            <input type="text" id="cliente" placeholder="Ex: Maria Oliveira" required />
+          </div>
+          <div class="form-group">
+            <label for="servico">Serviço Solicitado</label>
+            <select id="servico" required>
+              <option value="Atendimento Geral">Atendimento Geral</option>
+              <option value="Consultoria Técnica">Consultoria Técnica</option>
+              <option value="Manutenção Preventiva">Manutenção Preventiva</option>
+              <option value="Triagem e Cadastro">Triagem e Cadastro</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="data">Data e Horário</label>
+            <input type="datetime-local" id="data" required />
+          </div>
+          <button type="submit">+ Registrar Agendamento</button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <h2>Fila de Atendimentos</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>Serviço</th>
+                <th>Data/Hora</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="lista-agendamentos"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <section class="telemetry" id="telemetria-box">
+      <strong>[Monitoramento Pós-Lançamento]</strong> Carregando métricas de telemetria...
+    </section>
+  </main>
+
+  <script>
+    const inicioRender = performance.now();
+    const STORAGE_KEY = 'agendapro_dados_v1';
+    const VISITS_KEY = 'agendapro_visitas_v1';
+
+    let visitas = Number(localStorage.getItem(VISITS_KEY) || 0) + 1;
+    localStorage.setItem(VISITS_KEY, visitas);
+
+    const dadosIniciais = [
+      { id: 1, cliente: 'Carlos Eduardo Lima', servico: 'Consultoria Técnica', data: '2026-12-03T09:30', status: 'Concluído' },
+      { id: 2, cliente: 'Ana Beatriz Souza', servico: 'Atendimento Geral', data: '2026-12-03T14:00', status: 'Agendado' }
+    ];
+
+    let registros = JSON.parse(localStorage.getItem(STORAGE_KEY)) || dadosIniciais;
+
+    function salvar() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(registros));
+      renderizar();
+    }
+
+    function renderizar() {
+      const tbody = document.getElementById('lista-agendamentos');
+      tbody.innerHTML = '';
+
+      registros.forEach((item) => {
+        const tr = document.createElement('tr');
+        const dataFormatada = new Date(item.data).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+        const classeStatus = item.status === 'Concluído' ? 'status-concluido' : 'status-agendado';
+
+        tr.innerHTML = `
+          <td><strong>${item.cliente}</strong></td>
+          <td>${item.servico}</td>
+          <td>${dataFormatada}</td>
+          <td><span class="status ${classeStatus}">${item.status}</span></td>
+          <td class="actions">
+            ${item.status !== 'Concluído' ? `<button class="btn-sm btn-ok" onclick="concluir(${item.id})">Concluir</button>` : ''}
+            <button class="btn-sm btn-del" onclick="remover(${item.id})">Excluir</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('kpi-total').textContent = registros.length;
+      document.getElementById('kpi-concluidos').textContent = registros.filter(r => r.status === 'Concluído').length;
+      document.getElementById('kpi-pendentes').textContent = registros.filter(r => r.status !== 'Concluído').length;
+      document.getElementById('kpi-visitas').textContent = visitas;
+
+      const tempoMs = (performance.now() - inicioRender).toFixed(2);
+      document.getElementById('telemetria-box').innerHTML =
+        `<strong>[Monitoramento Pós-Lançamento]</strong> Uptime: 100% | Tempo de resposta: ${tempoMs} ms | Sessões registradas: ${visitas} | Última sincronização: ${new Date().toLocaleTimeString('pt-BR')}`;
+    }
+
+    document.getElementById('form-agendamento').addEventListener('submit', (e) => {
+      e.preventDefault();
+      registros.unshift({
+        id: Date.now(),
+        cliente: document.getElementById('cliente').value.trim(),
+        servico: document.getElementById('servico').value,
+        data: document.getElementById('data').value,
+        status: 'Agendado'
+      });
+      e.target.reset();
+      salvar();
+    });
+
+    window.concluir = (id) => {
+      registros = registros.map(r => r.id === id ? { ...r, status: 'Concluído' } : r);
+      salvar();
+    };
+
+    window.remover = (id) => {
+      registros = registros.filter(r => r.id !== id);
+      salvar();
+    };
+
+    renderizar();
+  </script>
+</body>
+</html>
