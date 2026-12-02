@@ -1,13 +1,11 @@
 # 📅 AgendaPro Community — Sistema de Gestão e Agendamento Inteligente
 
-![Status](https://shields.io)
-![Deploy](https://shields.io)
-![ODS](https://shields.io)
+> **Status:** Online (Produção v1.0) | **Hospedagem:** GitHub Pages | **Alinhamento:** ONU ODS 8 (Trabalho Decente)
 
 Aplicação web responsiva (SPA) desenvolvida como **Minimum Viable Product (MVP)** para otimizar o controle de atendimentos, agendamentos e indicadores operacionais de pequenos empreendimentos e serviços comunitários locais.
 
 🔗 **Acesse a aplicação em produção:**  
-👉 [https://github.io](https://github.io)
+👉 https://github.io
 
 ---
 
