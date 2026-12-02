@@ -38,7 +38,6 @@ Alinhado ao **Objetivo de Desenvolvimento Sustentável 8 (Trabalho Decente e Cre
 
 ```text
 agendapro-community/
-├── README.md
 └── sistema-gestao-agendamento/
     └── index.html
 ```
